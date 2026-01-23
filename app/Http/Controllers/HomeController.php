@@ -4,15 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Category;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     /**
      * Display the homepage.
      */
-    public function index(): Response
+    public function index(): View
     {
         // Featured article (most viewed in last 30 days)
         $featuredArticle = Article::published()
@@ -61,7 +60,7 @@ class HomeController extends Controller
             ->limit(6)
             ->get();
 
-        return Inertia::render('home', [
+        return view('home', [
             'featuredArticle' => $featuredArticle,
             'latestArticles' => $latestArticles,
             'popularArticles' => $popularArticles,
