@@ -27,6 +27,15 @@ class Category extends Model
     ];
 
     /**
+     * The accessors to append to the model's array form.
+     *
+     * @var list<string>
+     */
+    protected $appends = [
+        'image_url',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -69,5 +78,28 @@ class Category extends Model
     public function publishedArticles(): HasMany
     {
         return $this->hasMany(Article::class)->where('status', 'published');
+    }
+
+    /**
+     * Get the full URL for the category image.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+
+        // If already a full URL, return as is
+        if (filter_var($this->image, FILTER_VALIDATE_URL)) {
+            return $this->image;
+        }
+
+        // If it's a storage path, return full URL
+        if (str_starts_with($this->image, 'storage/')) {
+            return asset($this->image);
+        }
+
+        // Otherwise, assume it's a relative path
+        return asset('storage/' . $this->image);
     }
 }

@@ -35,6 +35,15 @@ class Article extends Model
     ];
 
     /**
+     * The accessors to append to the model's array form.
+     *
+     * @var list<string>
+     */
+    protected $appends = [
+        'featured_image_url',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -122,5 +131,28 @@ class Article extends Model
     public function incrementViews(): void
     {
         $this->increment('views_count');
+    }
+
+    /**
+     * Get the full URL for the featured image.
+     */
+    public function getFeaturedImageUrlAttribute(): ?string
+    {
+        if (!$this->featured_image) {
+            return null;
+        }
+
+        // If already a full URL, return as is
+        if (filter_var($this->featured_image, FILTER_VALIDATE_URL)) {
+            return $this->featured_image;
+        }
+
+        // If it's a storage path, return full URL
+        if (str_starts_with($this->featured_image, 'storage/')) {
+            return asset($this->featured_image);
+        }
+
+        // Otherwise, assume it's a relative path
+        return asset('storage/' . $this->featured_image);
     }
 }
