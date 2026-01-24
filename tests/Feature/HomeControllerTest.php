@@ -24,7 +24,7 @@ test('homepage can be rendered', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page->component('home'));
+    $response->assertViewIs('home');
 });
 
 test('homepage displays featured article when available', function () {
@@ -48,11 +48,10 @@ test('homepage displays featured article when available', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('featuredArticle')
-        ->where('featuredArticle.id', $featuredArticle->id)
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('featuredArticle', function ($article) use ($featuredArticle) {
+        return $article && $article->id === $featuredArticle->id;
+    });
 });
 
 test('homepage displays most viewed article as featured when no recent articles', function () {
@@ -69,11 +68,10 @@ test('homepage displays most viewed article as featured when no recent articles'
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('featuredArticle')
-        ->where('featuredArticle.id', $oldArticle->id)
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('featuredArticle', function ($article) use ($oldArticle) {
+        return $article && $article->id === $oldArticle->id;
+    });
 });
 
 test('homepage displays latest articles', function () {
@@ -88,11 +86,11 @@ test('homepage displays latest articles', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('latestArticles', 6)
-        ->where('latestArticles.0.id', $articles->sortByDesc('published_at')->first()->id)
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('latestArticles', function ($latestArticles) use ($articles) {
+        return count($latestArticles) === 6 
+            && $latestArticles[0]->id === $articles->sortByDesc('published_at')->first()->id;
+    });
 });
 
 test('homepage displays popular articles excluding featured', function () {
@@ -121,16 +119,17 @@ test('homepage displays popular articles excluding featured', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('popularArticles')
-        ->where('popularArticles.0.id', $popular1->id)
-        ->where('popularArticles.1.id', $popular2->id)
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('popularArticles', function ($popularArticles) use ($popular1, $popular2, $featured) {
+        $ids = $popularArticles->pluck('id')->toArray();
+        return $ids[0] === $popular1->id 
+            && $ids[1] === $popular2->id
+            && !in_array($featured->id, $ids);
+    });
 
     // Ensure featured article is not in popular articles
-    $popularArticles = $response->viewData('page')['props']['popularArticles'];
-    $popularArticleIds = array_column($popularArticles, 'id');
+    $popularArticles = $response->viewData('popularArticles');
+    $popularArticleIds = $popularArticles->pluck('id')->toArray();
 
     expect($popularArticleIds)->not->toContain($featured->id);
 });
@@ -149,15 +148,14 @@ test('homepage displays categories', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('categories', 8) // Limited to 8
-        ->where('categories.0.is_active', true)
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('categories', function ($categories) {
+        return count($categories) === 8 && $categories[0]->is_active === true;
+    });
 
     // Ensure inactive category is not included
-    $categories = $response->viewData('page')['props']['categories'];
-    $categoryIds = array_column($categories, 'id');
+    $categories = $response->viewData('categories');
+    $categoryIds = $categories->pluck('id')->toArray();
 
     expect($categoryIds)->not->toContain($inactiveCategory->id);
 });
@@ -183,13 +181,11 @@ test('homepage displays popular categories with articles', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('popularCategories')
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('popularCategories');
 
-    $popularCategories = $response->viewData('page')['props']['popularCategories'];
-    $popularCategoryIds = array_column($popularCategories, 'id');
+    $popularCategories = $response->viewData('popularCategories');
+    $popularCategoryIds = $popularCategories->pluck('id')->toArray();
 
     expect($popularCategoryIds)->toContain($categoryWithArticles->id);
     expect($popularCategoryIds)->not->toContain($categoryWithoutArticles->id);
@@ -199,14 +195,8 @@ test('homepage handles empty data gracefully', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('featuredArticle')
-        ->has('latestArticles')
-        ->has('popularArticles')
-        ->has('categories')
-        ->has('popularCategories')
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas(['featuredArticle', 'latestArticles', 'popularArticles', 'categories', 'popularCategories']);
 });
 
 test('homepage only shows published articles', function () {
@@ -233,8 +223,8 @@ test('homepage only shows published articles', function () {
     $response->assertOk();
 
     // Check latest articles
-    $latestArticles = $response->viewData('page')['props']['latestArticles'];
-    $latestArticleIds = array_column($latestArticles, 'id');
+    $latestArticles = $response->viewData('latestArticles');
+    $latestArticleIds = $latestArticles->pluck('id')->toArray();
 
     expect($latestArticleIds)->toContain($publishedArticle->id);
     expect($latestArticleIds)->not->toContain($draftArticle->id);
@@ -256,12 +246,11 @@ test('homepage loads article relationships correctly', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('latestArticles.0.category')
-        ->has('latestArticles.0.author')
-        ->has('latestArticles.0.tags', 3)
-    );
+    $response->assertViewIs('home');
+    $latestArticles = $response->viewData('latestArticles');
+    expect($latestArticles->first()->category)->not->toBeNull();
+    expect($latestArticles->first()->author)->not->toBeNull();
+    expect($latestArticles->first()->tags)->toHaveCount(3);
 });
 
 test('homepage limits latest articles to 6', function () {
@@ -276,10 +265,10 @@ test('homepage limits latest articles to 6', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('latestArticles', 6)
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('latestArticles', function ($articles) {
+        return count($articles) === 6;
+    });
 });
 
 test('homepage limits popular articles to 5', function () {
@@ -295,10 +284,10 @@ test('homepage limits popular articles to 5', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('popularArticles', 5)
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('popularArticles', function ($articles) {
+        return count($articles) === 5;
+    });
 });
 
 test('homepage limits categories to 8', function () {
@@ -310,10 +299,10 @@ test('homepage limits categories to 8', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('categories', 8)
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('categories', function ($categories) {
+        return count($categories) === 8;
+    });
 });
 
 test('homepage limits popular categories to 6', function () {
@@ -334,8 +323,8 @@ test('homepage limits popular categories to 6', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('home')
-        ->has('popularCategories', 6)
-    );
+    $response->assertViewIs('home');
+    $response->assertViewHas('popularCategories', function ($categories) {
+        return count($categories) === 6;
+    });
 });

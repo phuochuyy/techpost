@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-@import 'tw-animate-css';
-
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -140,4 +138,43 @@
     body {
         @apply bg-background text-foreground;
     }
+}
+
+/* Remove browser default validation styles - outside layer for higher priority */
+input,
+textarea,
+select {
+    outline: none !important;
+}
+
+input:invalid,
+textarea:invalid,
+select:invalid {
+    box-shadow: none !important;
+    outline: none !important;
+    border-color: rgb(209 213 219) !important; /* gray-300 */
+}
+
+/* Remove red border on focus for invalid inputs */
+input:focus:invalid,
+textarea:focus:invalid,
+select:focus:invalid {
+    border-color: rgb(59 130 246) !important; /* blue-500 */
+    box-shadow: 0 0 0 2px rgb(59 130 246 / 0.5) !important; /* blue-500 with opacity */
+    outline: none !important;
+}
+
+/* Ensure focus styles use blue, not red */
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none !important;
+}
+
+/* Specific fix for search inputs */
+input[type="text"]:focus,
+input[type="search"]:focus {
+    outline: none !important;
+    border-color: rgb(59 130 246) !important;
+    box-shadow: 0 0 0 2px rgb(59 130 246 / 0.5) !important;
 }
