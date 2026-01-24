@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.app')
 
 @section('title', $query ? "Search: {$query} - " . config('app.name') : 'Search - ' . config('app.name'))
 

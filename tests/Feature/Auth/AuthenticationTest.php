@@ -82,3 +82,67 @@ test('users are rate limited', function () {
 
     $response->assertTooManyRequests();
 });
+
+test('users can not authenticate with non-existent email', function () {
+    $response = $this->post(route('login.store'), [
+        'email' => 'nonexistent@example.com',
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors('email');
+});
+
+test('users can not authenticate with invalid email format', function () {
+    $response = $this->post(route('login.store'), [
+        'email' => 'invalid-email',
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors('email');
+});
+
+test('users can authenticate with remember me', function () {
+    $user = User::factory()->create();
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+        'remember' => true,
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('dashboard', absolute: false));
+    
+    // Check that remember token is set
+    $this->assertNotNull($user->fresh()->remember_token);
+});
+
+test('login requires email field', function () {
+    $response = $this->post(route('login.store'), [
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors('email');
+});
+
+test('login requires password field', function () {
+    $user = User::factory()->create();
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors('password');
+});
+
+test('authenticated users are redirected from login page', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->get(route('login'));
+
+    $response->assertRedirect(route('dashboard', absolute: false));
+});

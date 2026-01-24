@@ -6,6 +6,7 @@ use Laravel\Fortify\Features;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\SearchController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -21,8 +22,14 @@ Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('cat
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function () {
-        return view('dashboard');
+        return view('dashboard.index');
     })->name('dashboard');
+
+    // Comment routes
+    Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::patch('/articles/{article}/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+    Route::delete('/articles/{article}/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
 
 require __DIR__.'/settings.php';
+require __DIR__.'/admin.php';

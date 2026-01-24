@@ -26,7 +26,7 @@ class ArticleController extends Controller
 
         $this->articleService->incrementViews($article);
 
-        return view('articles.show', [
+        return view('public.articles.show', [
             'article' => $article,
         ]);
     }

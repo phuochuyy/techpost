@@ -27,8 +27,11 @@ test('reset password screen can be rendered', function () {
 
     $this->post(route('password.email'), ['email' => $user->email]);
 
-    Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-        $response = $this->get(route('password.reset', $notification->token));
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $response = $this->get(route('password.reset', [
+            'token' => $notification->token,
+            'email' => $user->email,
+        ]));
 
         $response->assertOk();
 
@@ -70,4 +73,111 @@ test('password cannot be reset with invalid token', function () {
     ]);
 
     $response->assertSessionHasErrors('email');
+});
+
+test('reset password link is not sent for non-existent email', function () {
+    Notification::fake();
+
+    $response = $this->post(route('password.email'), [
+        'email' => 'nonexistent@example.com',
+    ]);
+
+    Notification::assertNothingSent();
+    $response->assertSessionHasErrors('email');
+});
+
+test('reset password requires email field', function () {
+    $response = $this->post(route('password.email'), []);
+
+    $response->assertSessionHasErrors('email');
+});
+
+test('reset password requires valid email format', function () {
+    $response = $this->post(route('password.email'), [
+        'email' => 'invalid-email',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+});
+
+test('password reset requires password field', function () {
+    Notification::fake();
+
+    $user = User::factory()->create();
+    $this->post(route('password.email'), ['email' => $user->email]);
+
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $response = $this->post(route('password.update'), [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password_confirmation' => 'newpassword123',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        return true;
+    });
+});
+
+test('password reset requires password confirmation', function () {
+    Notification::fake();
+
+    $user = User::factory()->create();
+    $this->post(route('password.email'), ['email' => $user->email]);
+
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $response = $this->post(route('password.update'), [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'newpassword123',
+            'password_confirmation' => 'different-password',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        return true;
+    });
+});
+
+test('password reset requires minimum password length', function () {
+    Notification::fake();
+
+    $user = User::factory()->create();
+    $this->post(route('password.email'), ['email' => $user->email]);
+
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $response = $this->post(route('password.update'), [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'short',
+            'password_confirmation' => 'short',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        return true;
+    });
+});
+
+test('password reset updates user password correctly', function () {
+    Notification::fake();
+
+    $user = User::factory()->create();
+    $oldPassword = $user->password;
+
+    $this->post(route('password.email'), ['email' => $user->email]);
+
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user, $oldPassword) {
+        $response = $this->post(route('password.update'), [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'newpassword123',
+            'password_confirmation' => 'newpassword123',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        
+        // Verify password was changed
+        $user->refresh();
+        expect($user->password)->not->toBe($oldPassword);
+        
+        return true;
+    });
 });

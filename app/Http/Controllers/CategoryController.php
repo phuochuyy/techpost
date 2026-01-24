@@ -27,7 +27,7 @@ class CategoryController extends Controller
 
         $articles = $this->articleService->getArticlesByCategory($category);
 
-        return view('categories.show', [
+        return view('public.categories.show', [
             'category' => $category,
             'articles' => $articles,
         ]);

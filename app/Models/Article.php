@@ -134,6 +134,14 @@ class Article extends Model
     }
 
     /**
+     * Get the route key for the model.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
      * Get the full URL for the featured image.
      */
     public function getFeaturedImageUrlAttribute(): ?string

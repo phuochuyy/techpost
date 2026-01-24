@@ -25,7 +25,7 @@ class HomeController extends Controller
         $categories = $this->categoryService->getMainCategories(8);
         $popularCategories = $this->categoryService->getPopularCategories(6);
 
-        return view('home', [
+        return view('public.home', [
             'featuredArticle' => $featuredArticle,
             'latestArticles' => $latestArticles,
             'popularArticles' => $popularArticles,

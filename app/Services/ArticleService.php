@@ -74,7 +74,13 @@ class ArticleService
     {
         return Article::published()
             ->where('slug', $slug)
-            ->with(['category', 'author', 'tags', 'approvedComments.user'])
+            ->with([
+                'category',
+                'author',
+                'tags',
+                'approvedComments.user',
+                'approvedComments.approvedReplies.user',
+            ])
             ->first();
     }
 

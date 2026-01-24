@@ -16,6 +16,11 @@ class DatabaseSeeder extends Seeder
         $this->command->info('Seeding database...');
         $this->command->newLine();
 
+        // Seed roles and permissions first
+        $this->command->info('Seeding roles and permissions...');
+        $this->call(RolePermissionSeeder::class);
+        $this->command->newLine();
+
         // Create admin user
         $this->command->info('Creating admin user...');
         $admin = User::firstOrCreate(
@@ -26,6 +31,7 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+        $admin->assignRole('admin');
         $this->command->info("Admin user created: {$admin->email} / password");
 
         // Create test user
@@ -38,11 +44,15 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+        $testUser->assignRole('user');
         $this->command->info("Test user created: {$testUser->email} / password");
 
         // Create additional users (authors)
         $this->command->info('Creating author users...');
         $authors = User::factory(8)->create();
+        foreach ($authors as $author) {
+            $author->assignRole('author');
+        }
         $this->command->info("Created {$authors->count()} author users");
         $this->command->newLine();
 

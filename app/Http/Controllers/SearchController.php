@@ -21,7 +21,7 @@ class SearchController extends Controller
         $query = $request->get('q', '');
 
         if (empty(trim($query))) {
-            return view('search', [
+            return view('public.search', [
                 'query' => '',
                 'articles' => collect([]),
             ]);
@@ -29,7 +29,7 @@ class SearchController extends Controller
 
         $articles = $this->articleService->searchArticles($query, 15);
 
-        return view('search', [
+        return view('public.search', [
             'query' => $query,
             'articles' => $articles,
         ]);
