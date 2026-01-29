@@ -10,7 +10,7 @@
         <div class="bg-white rounded-xl shadow-lg overflow-hidden">
             <div class="md:flex">
                 @if($featuredArticle->featured_image_url)
-                <div class="md:w-2/5 flex-shrink-0">
+                <div class="md:w-2/5 shrink-0">
                     <a href="{{ route('articles.show', $featuredArticle->slug) }}">
                         <img src="{{ $featuredArticle->featured_image_url }}" alt="{{ $featuredArticle->title }}" class="w-full h-full min-h-[300px] md:min-h-[400px] object-cover">
                     </a>
@@ -55,7 +55,7 @@
                     <article class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow h-[280px]">
                         <div class="md:flex h-full">
                             @if($article->featured_image_url)
-                            <div class="md:w-2/5 flex-shrink-0 h-full">
+                            <div class="md:w-2/5 shrink-0 h-full">
                                 <a href="{{ route('articles.show', $article->slug) }}" class="block h-full">
                                     <img src="{{ $article->featured_image_url }}" alt="{{ $article->title }}" class="w-full h-full object-cover">
                                 </a>
