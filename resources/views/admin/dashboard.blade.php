@@ -106,12 +106,15 @@ use Illuminate\Support\Str;
 
     {{-- Pending Comments --}}
     <div class="bg-white rounded-lg shadow">
-        <div class="p-6 border-b border-gray-200">
+        <div class="p-6 border-b border-gray-200 flex items-center justify-between">
             <h2 class="text-lg font-semibold text-gray-900">Pending Comments</h2>
+            @can('view comments')
+            <a href="{{ route('admin.comments.index', ['status' => 'pending']) }}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">View all</a>
+            @endcan
         </div>
         <div class="p-6">
             @php
-                $pendingComments = \App\Models\Comment::where('is_approved', false)->latest()->limit(5)->get();
+                $pendingComments = \App\Models\Comment::with('user')->pending()->latest()->limit(5)->get();
             @endphp
             @if($pendingComments->isEmpty())
                 <p class="text-gray-500">No pending comments.</p>

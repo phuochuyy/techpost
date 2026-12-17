@@ -23,22 +23,33 @@ class CommentController extends Controller
         $query = Comment::with(['user', 'article'])->latest();
 
         // Filter by approval status
-        if ($request->has('status')) {
-            if ($request->status === 'pending') {
-                $query->pending();
-            } elseif ($request->status === 'approved') {
-                $query->approved();
-            }
+        if ($request->status === 'pending') {
+            $query->pending();
+        } elseif ($request->status === 'approved') {
+            $query->approved();
         }
 
         // Filter by article
-        if ($request->has('article_id')) {
-            $query->where('article_id', $request->article_id);
+        $article = $request->filled('article_id')
+            ? Article::findOrFail($request->integer('article_id'))
+            : null;
+
+        if ($article) {
+            $query->whereBelongsTo($article);
         }
 
-        $comments = $query->paginate(20);
+        // Search by content or author name
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('content', 'ilike', "%{$search}%")
+                    ->orWhereHas('user', fn ($user) => $user->where('name', 'ilike', "%{$search}%"));
+            });
+        }
 
-        return view('admin.comments.index', compact('comments'));
+        $comments = $query->paginate(20)->withQueryString();
+
+        return view('admin.comments.index', compact('comments', 'article'));
     }
 
     /**
@@ -122,6 +133,20 @@ class CommentController extends Controller
 
         return redirect()
             ->route('articles.show', $article->slug)
+            ->with('success', 'Comment deleted successfully.');
+    }
+
+    /**
+     * Remove the specified comment from the admin panel.
+     */
+    public function adminDestroy(Comment $comment): RedirectResponse
+    {
+        $this->authorize('delete', $comment);
+
+        $comment->delete();
+
+        return redirect()
+            ->back()
             ->with('success', 'Comment deleted successfully.');
     }
 
