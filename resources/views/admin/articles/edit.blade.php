@@ -15,7 +15,7 @@
             {{-- Title --}}
             <div class="bg-white rounded-lg shadow p-6">
                 <label for="title" class="block text-sm font-medium text-gray-700 mb-2">
-                    Title <span class="text-red-500">*</span>
+                    Title <span class="text-red-600" aria-hidden="true">*</span>
                 </label>
                 <input type="text" name="title" id="title" value="{{ old('title', $article->title) }}" required
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('title') border-red-500 @enderror"
@@ -55,7 +55,7 @@
             {{-- Content --}}
             <div class="bg-white rounded-lg shadow p-6">
                 <label for="content" class="block text-sm font-medium text-gray-700 mb-2">
-                    Content <span class="text-red-500">*</span>
+                    Content <span class="text-red-600" aria-hidden="true">*</span>
                 </label>
                 <textarea name="content" id="content" rows="15" required
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('content') border-red-500 @enderror"
@@ -97,7 +97,7 @@
                 
                 <div class="mb-4">
                     <label for="status" class="block text-sm font-medium text-gray-700 mb-2">
-                        Status <span class="text-red-500">*</span>
+                        Status <span class="text-red-600" aria-hidden="true">*</span>
                     </label>
                     <select name="status" id="status" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('status') border-red-500 @enderror">
@@ -136,7 +136,7 @@
             {{-- Category --}}
             <div class="bg-white rounded-lg shadow p-6">
                 <label for="category_id" class="block text-sm font-medium text-gray-700 mb-2">
-                    Category <span class="text-red-500">*</span>
+                    Category <span class="text-red-600" aria-hidden="true">*</span>
                 </label>
                 <select name="category_id" id="category_id" required
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('category_id') border-red-500 @enderror">

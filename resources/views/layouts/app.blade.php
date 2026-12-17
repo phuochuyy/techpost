@@ -26,7 +26,7 @@
                     {{-- Logo --}}
                     <div class="flex items-center">
                         <a href="{{ route('home') }}" class="flex items-center space-x-2 hover:opacity-80 transition-opacity">
-                            <img src="/logo.svg" alt="Logo" class="h-8 w-8">
+                            <img src="/logo.svg" alt="" class="h-8 w-8">
                             <span class="text-xl font-bold text-gray-900">{{ config('app.name', 'TechPost') }}</span>
                         </a>
                     </div>
@@ -38,31 +38,27 @@
                         </a>
                         
                         {{-- Categories Dropdown --}}
-                        @inject('categoryService', 'App\Services\CategoryService')
-                        @php
-                            $navCategories = $categoryService->getMainCategories(8);
-                        @endphp
-                        <div class="relative group">
-                            <button class="px-4 py-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors flex items-center space-x-1">
+                        <div class="relative group" data-dropdown>
+                            <button type="button" data-dropdown-button aria-expanded="false" aria-controls="categories-menu" class="px-4 py-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors flex items-center space-x-1 {{ request()->routeIs('categories.*') ? 'text-blue-600 bg-blue-50' : '' }}">
                                 <span>Categories</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
                             </button>
-                            <div class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                            <div id="categories-menu" class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-data-open:opacity-100 group-data-open:visible transition-all duration-200">
                                 <div class="p-2">
                                     @foreach($navCategories as $category)
                                     <a href="{{ route('categories.show', $category->slug) }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
                                         <div class="flex items-center justify-between">
                                             <span>{{ $category->name }}</span>
-                                            <span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                                            <span class="text-xs text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
                                                 {{ $category->published_articles_count }}
                                             </span>
                                         </div>
                                     </a>
                                     @endforeach
                                     <div class="border-t border-gray-200 mt-2 pt-2">
-                                        <a href="{{ route('search') }}" class="block px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors">
+                                        <a href="{{ route('categories.index') }}" class="block px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors">
                                             View All Categories →
                                         </a>
                                     </div>
@@ -73,7 +69,7 @@
                         <a href="{{ route('search') }}" class="px-4 py-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors {{ request()->routeIs('search') ? 'text-blue-600 bg-blue-50' : '' }}">
                             Search
                         </a>
-                        <a href="#" class="px-4 py-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors">
+                        <a href="{{ route('about') }}" class="px-4 py-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors {{ request()->routeIs('about') ? 'text-blue-600 bg-blue-50' : '' }}">
                             About
                         </a>
                     </nav>
@@ -114,8 +110,8 @@
 
                         @auth
                             {{-- User Dropdown --}}
-                            <div class="relative group">
-                                <button class="flex items-center space-x-2 px-3 py-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                            <div class="relative group" data-dropdown>
+                                <button type="button" data-dropdown-button aria-expanded="false" aria-controls="user-menu" aria-label="Account menu" class="flex items-center space-x-2 px-3 py-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                                     <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
                                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                                     </div>
@@ -124,7 +120,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                     </svg>
                                 </button>
-                                <div class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                                <div id="user-menu" class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-data-open:opacity-100 group-data-open:visible transition-all duration-200">
                                     <div class="p-2">
                                         <div class="px-4 py-2 border-b border-gray-200 mb-2">
                                             <p class="font-semibold text-gray-900">{{ auth()->user()->name }}</p>
@@ -181,7 +177,10 @@
 
                         {{-- Mobile Menu Button --}}
                         <button 
+                            type="button"
                             id="mobile-menu-button"
+                            aria-expanded="false"
+                            aria-controls="mobile-menu"
                             class="lg:hidden p-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                             aria-label="Menu"
                         >
@@ -202,7 +201,7 @@
                             Home
                         </a>
                         <div class="px-4 py-2">
-                            <button class="w-full flex items-center justify-between text-gray-700 hover:text-blue-600" id="mobile-categories-toggle">
+                            <button type="button" class="w-full flex items-center justify-between text-gray-700 hover:text-blue-600" id="mobile-categories-toggle" aria-expanded="false" aria-controls="mobile-categories">
                                 <span>Categories</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -214,12 +213,15 @@
                                     {{ $category->name }} ({{ $category->published_articles_count }})
                                 </a>
                                 @endforeach
+                                <a href="{{ route('categories.index') }}" class="block px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                    View All Categories →
+                                </a>
                             </div>
                         </div>
                         <a href="{{ route('search') }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors {{ request()->routeIs('search') ? 'bg-blue-50 text-blue-600' : '' }}">
                             Search
                         </a>
-                        <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
+                        <a href="{{ route('about') }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors {{ request()->routeIs('about') ? 'bg-blue-50 text-blue-600' : '' }}">
                             About
                         </a>
                         @auth
@@ -263,23 +265,28 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div>
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">About</h3>
-                        <p class="text-gray-600">TechPost - Your source for the latest technology news and articles.</p>
+                        <p class="text-gray-600">{{ config('app.name') }} - Your source for the latest technology news and articles.</p>
                     </div>
                     <div>
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Links</h3>
                         <ul class="space-y-2">
                             <li><a href="{{ route('home') }}" class="text-gray-600 hover:text-gray-900">Home</a></li>
-                            <li><a href="#" class="text-gray-600 hover:text-gray-900">Categories</a></li>
-                            <li><a href="#" class="text-gray-600 hover:text-gray-900">Contact</a></li>
+                            <li><a href="{{ route('categories.index') }}" class="text-gray-600 hover:text-gray-900">Categories</a></li>
+                            <li><a href="{{ route('search') }}" class="text-gray-600 hover:text-gray-900">Search</a></li>
+                            <li><a href="{{ route('about') }}" class="text-gray-600 hover:text-gray-900">About</a></li>
                         </ul>
                     </div>
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Follow Us</h3>
-                        <div class="flex space-x-4">
-                            <a href="#" class="text-gray-600 hover:text-gray-900">Twitter</a>
-                            <a href="#" class="text-gray-600 hover:text-gray-900">Facebook</a>
-                            <a href="#" class="text-gray-600 hover:text-gray-900">LinkedIn</a>
-                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Account</h3>
+                        <ul class="space-y-2">
+                            @auth
+                            <li><a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">Dashboard</a></li>
+                            <li><a href="{{ route('profile.edit') }}" class="text-gray-600 hover:text-gray-900">Settings</a></li>
+                            @else
+                            <li><a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900">Login</a></li>
+                            <li><a href="{{ route('register') }}" class="text-gray-600 hover:text-gray-900">Register</a></li>
+                            @endauth
+                        </ul>
                     </div>
                 </div>
                 <div class="mt-8 pt-8 border-t border-gray-200 text-center text-gray-600">

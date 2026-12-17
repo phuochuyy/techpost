@@ -15,7 +15,7 @@
             {{-- Name --}}
             <div class="bg-white rounded-lg shadow p-6">
                 <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
-                    Name <span class="text-red-500">*</span>
+                    Name <span class="text-red-600" aria-hidden="true">*</span>
                 </label>
                 <input type="text" name="name" id="name" value="{{ old('name', $category->name) }}" required
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('name') border-red-500 @enderror"

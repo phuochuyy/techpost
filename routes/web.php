@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::view('/about', 'public.about')->name('about');
+
 // Search route
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 
@@ -16,6 +18,7 @@ Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/articles/{slug}', [ArticleController::class, 'showPublic'])->name('articles.show');
 
 // Public category routes
+Route::get('/categories', [CategoryController::class, 'indexPublic'])->name('categories.index');
 Route::get('/categories/{slug}', [CategoryController::class, 'showPublic'])->name('categories.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {

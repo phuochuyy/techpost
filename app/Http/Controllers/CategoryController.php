@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
 use App\Services\ArticleService;
 use App\Services\CategoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -65,30 +65,12 @@ class CategoryController extends Controller
     /**
      * Store a newly created category.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(CategoryRequest $request): RedirectResponse
     {
-        $this->authorize('create', Category::class);
+        $validated = $request->validated();
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug'],
-            'description' => ['nullable', 'string'],
-            'parent_id' => ['nullable', 'exists:categories,id'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
-            'order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        // Generate slug if not provided
         if (empty($validated['slug'])) {
-            $baseSlug = Str::slug($validated['name']);
-            $slug = $baseSlug;
-            $counter = 1;
-            while (Category::where('slug', $slug)->exists()) {
-                $slug = $baseSlug.'-'.$counter;
-                $counter++;
-            }
-            $validated['slug'] = $slug;
+            $validated['slug'] = Category::uniqueSlug($validated['name']);
         }
 
         // Handle image upload
@@ -139,51 +121,12 @@ class CategoryController extends Controller
     /**
      * Update the specified category.
      */
-    public function update(Request $request, Category $category): RedirectResponse
+    public function update(CategoryRequest $request, Category $category): RedirectResponse
     {
-        $this->authorize('update', $category);
+        $validated = $request->validated();
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug,'.$category->id],
-            'description' => ['nullable', 'string'],
-            'parent_id' => ['nullable', 'exists:categories,id', function ($attribute, $value, $fail) use ($category) {
-                if ($value == $category->id) {
-                    $fail('A category cannot be its own parent.');
-                }
-                if ($value) {
-                    // Check if the selected parent is a descendant of this category (prevent circular reference)
-                    $parent = Category::find($value);
-                    if ($parent) {
-                        $current = $parent;
-                        while ($current->parent_id) {
-                            if ($current->parent_id == $category->id) {
-                                $fail('Cannot set parent to a descendant category (would create circular reference).');
-                                break;
-                            }
-                            $current = Category::find($current->parent_id);
-                            if (! $current) {
-                                break;
-                            }
-                        }
-                    }
-                }
-            }],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
-            'order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        // Generate slug if not provided
         if (empty($validated['slug'])) {
-            $baseSlug = Str::slug($validated['name']);
-            $slug = $baseSlug;
-            $counter = 1;
-            while (Category::where('slug', $slug)->where('id', '!=', $category->id)->exists()) {
-                $slug = $baseSlug.'-'.$counter;
-                $counter++;
-            }
-            $validated['slug'] = $slug;
+            $validated['slug'] = Category::uniqueSlug($validated['name'], $category->id);
         }
 
         // Handle image upload
@@ -235,6 +178,16 @@ class CategoryController extends Controller
         return redirect()
             ->route('admin.categories.index')
             ->with('success', 'Category deleted successfully.');
+    }
+
+    /**
+     * Display all active categories (public view).
+     */
+    public function indexPublic(): View
+    {
+        return view('public.categories.index', [
+            'categories' => $this->categoryService->getCategoryTree(),
+        ]);
     }
 
     /**

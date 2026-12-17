@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCommentRequest;
+use App\Http\Requests\UpdateCommentRequest;
 use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CommentController extends Controller
@@ -55,24 +56,9 @@ class CommentController extends Controller
     /**
      * Store a newly created comment.
      */
-    public function store(Request $request, Article $article): RedirectResponse
+    public function store(StoreCommentRequest $request, Article $article): RedirectResponse
     {
-        $this->authorize('create', Comment::class);
-
-        $validated = $request->validate([
-            'content' => ['required', 'string', 'min:3', 'max:5000'],
-            'parent_id' => ['nullable', 'exists:comments,id'],
-        ]);
-
-        // Verify parent comment belongs to the same article if provided
-        if (isset($validated['parent_id'])) {
-            $parentComment = Comment::findOrFail($validated['parent_id']);
-            if ($parentComment->article_id !== $article->id) {
-                throw ValidationException::withMessages([
-                    'parent_id' => ['The parent comment does not belong to this article.'],
-                ]);
-            }
-        }
+        $validated = $request->validated();
 
         // Auto-approve if user has permission, otherwise require moderation
         $isApproved = Gate::forUser(Auth::user())->allows('approve comments');
@@ -94,18 +80,9 @@ class CommentController extends Controller
     /**
      * Update the specified comment.
      */
-    public function update(Request $request, Article $article, Comment $comment): RedirectResponse
+    public function update(UpdateCommentRequest $request, Article $article, Comment $comment): RedirectResponse
     {
-        // Verify comment belongs to article
-        if ($comment->article_id !== $article->id) {
-            abort(404);
-        }
-
-        $this->authorize('update', $comment);
-
-        $validated = $request->validate([
-            'content' => ['required', 'string', 'min:3', 'max:5000'],
-        ]);
+        $validated = $request->validated();
 
         $comment->update([
             'content' => $validated['content'],
