@@ -8,6 +8,7 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\View\View;
 use Laravel\Fortify\Features;
+use Laravel\Fortify\Fortify;
 
 class TwoFactorAuthenticationController extends Controller implements HasMiddleware
 {
@@ -28,9 +29,16 @@ class TwoFactorAuthenticationController extends Controller implements HasMiddlew
     {
         $request->ensureStateIsValid();
 
+        $user = $request->user();
+        $enabled = $user->hasEnabledTwoFactorAuthentication();
+        $pending = ! $enabled && $user->two_factor_secret !== null;
+
         return view('settings.two-factor', [
-            'twoFactorEnabled' => $request->user()->hasEnabledTwoFactorAuthentication(),
-            'requiresConfirmation' => Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm'),
+            'twoFactorEnabled' => $enabled,
+            'setupPending' => $pending,
+            'qrCode' => $pending ? $user->twoFactorQrCodeSvg() : null,
+            'secretKey' => $pending ? Fortify::currentEncrypter()->decrypt($user->two_factor_secret) : null,
+            'recoveryCodes' => $enabled ? $user->recoveryCodes() : [],
         ]);
     }
 }
