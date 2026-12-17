@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ArticleContentRenderer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -144,6 +145,14 @@ class Article extends Model
     /**
      * Get the full URL for the featured image.
      */
+    /**
+     * Get the article content as HTML that is safe to print.
+     */
+    public function getContentHtmlAttribute(): string
+    {
+        return app(ArticleContentRenderer::class)->toHtml($this->content);
+    }
+
     public function getFeaturedImageUrlAttribute(): ?string
     {
         if (! $this->featured_image) {

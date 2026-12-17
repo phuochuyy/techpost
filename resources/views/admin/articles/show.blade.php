@@ -67,7 +67,7 @@
             </div>
 
             <div class="prose max-w-none">
-                {!! nl2br(e($article->content)) !!}
+                {!! $article->content_html !!}
             </div>
 
             @if($article->tags->isNotEmpty())
