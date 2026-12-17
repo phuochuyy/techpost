@@ -69,13 +69,15 @@ class RolePermissionSeeder extends Seeder
         $authorRole = Role::firstOrCreate(['name' => 'author']);
         $userRole = Role::firstOrCreate(['name' => 'user']);
 
-        // Assign permissions to roles
+        // Assign permissions to roles. The "edit comments" and "delete comments"
+        // permissions apply to every comment, so only admins and editors get them.
+        // Other users can manage their own comments through CommentPolicy.
 
         // Admin: All permissions
-        $adminRole->givePermissionTo(Permission::all());
+        $adminRole->syncPermissions(Permission::all());
 
         // Editor: Manage articles, categories, tags, comments
-        $editorRole->givePermissionTo([
+        $editorRole->syncPermissions([
             'view articles',
             'create articles',
             'edit articles',
@@ -99,7 +101,7 @@ class RolePermissionSeeder extends Seeder
         ]);
 
         // Author: Create and edit own articles, create comments
-        $authorRole->givePermissionTo([
+        $authorRole->syncPermissions([
             'view articles',
             'create articles',
             'edit articles',
@@ -108,19 +110,15 @@ class RolePermissionSeeder extends Seeder
             'create tags',
             'view comments',
             'create comments',
-            'edit comments',
-            'delete comments',
         ]);
 
         // User: View articles, create comments
-        $userRole->givePermissionTo([
+        $userRole->syncPermissions([
             'view articles',
             'view categories',
             'view tags',
             'view comments',
             'create comments',
-            'edit comments',
-            'delete comments',
         ]);
 
         $this->command->info('Roles and permissions created successfully!');
