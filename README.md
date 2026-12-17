@@ -88,6 +88,7 @@ be copied from there. Seeded accounts are already verified.
 - Search functionality
 - User settings (Profile, Password, Appearance, 2FA)
 - Responsive design
+- Light, dark and system themes
 
 ### In Progress
 - Comment system (CRUD)

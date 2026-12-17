@@ -88,14 +88,14 @@
                                     @can('reject', $comment)
                                     <form action="{{ route('admin.comments.reject', $comment) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="text-yellow-600 hover:text-yellow-900">Unapprove</button>
+                                        <button type="submit" class="text-yellow-700 hover:text-yellow-900">Unapprove</button>
                                     </form>
                                     @endcan
                                 @else
                                     @can('approve', $comment)
                                     <form action="{{ route('admin.comments.approve', $comment) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="text-green-600 hover:text-green-900">Approve</button>
+                                        <button type="submit" class="text-green-700 hover:text-green-900">Approve</button>
                                     </form>
                                     @endcan
                                 @endif

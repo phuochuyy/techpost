@@ -60,7 +60,8 @@
             <p class="mt-2 text-gray-600">Scan this QR code with an authenticator app, then enter the 6-digit code it shows. Reloading this page cancels the setup.</p>
 
             <div class="mt-6 flex flex-col sm:flex-row sm:items-start gap-6">
-                <div class="shrink-0 self-start p-4 bg-white border border-gray-200 rounded-lg">{!! $qrCode !!}</div>
+                {{-- Stays white in dark mode so that the code can be scanned. --}}
+                <div class="shrink-0 self-start p-4 bg-[#fff] border border-gray-200 rounded-lg">{!! $qrCode !!}</div>
 
                 <div class="flex-1 min-w-0">
                     <p class="text-sm text-gray-600">Can't scan it? Enter this key in your app instead:</p>
