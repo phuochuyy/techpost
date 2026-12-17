@@ -181,6 +181,16 @@ class CategoryController extends Controller
     }
 
     /**
+     * Display all active categories (public view).
+     */
+    public function indexPublic(): View
+    {
+        return view('public.categories.index', [
+            'categories' => $this->categoryService->getCategoryTree(),
+        ]);
+    }
+
+    /**
      * Display the specified category (public view).
      */
     public function showPublic(string $slug): View

@@ -90,10 +90,11 @@ be copied from there. Seeded accounts are already verified.
 - Responsive design
 - Light, dark and system themes
 
-### In Progress
-- Comment system (CRUD)
+- Comments with replies and moderation
+- Admin panel for articles, categories and comments
+
+### Planned
 - Like/Bookmark functionality
-- Admin panel
 - Article CRUD for authors
 
 ## Testing

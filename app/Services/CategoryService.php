@@ -47,6 +47,20 @@ class CategoryService
     }
 
     /**
+     * Get active main categories with their active subcategories.
+     */
+    public function getCategoryTree(): Collection
+    {
+        return Category::where('is_active', true)
+            ->whereNull('parent_id')
+            ->with(['children' => fn ($query) => $query->where('is_active', true)->withCount('publishedArticles')])
+            ->withCount('publishedArticles')
+            ->orderBy('order')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
      * Get all active categories.
      */
     public function getAllActiveCategories(bool $parentOnly = false): Collection
