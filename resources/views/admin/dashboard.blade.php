@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm font-medium text-gray-600">Total Articles</p>
-                <p class="text-3xl font-bold text-gray-900 mt-2">{{ \App\Models\Article::count() }}</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ number_format($stats['articles']) }}</p>
             </div>
             <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                 <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -29,7 +29,7 @@ use Illuminate\Support\Str;
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm font-medium text-gray-600">Published Articles</p>
-                <p class="text-3xl font-bold text-gray-900 mt-2">{{ \App\Models\Article::where('status', 'published')->count() }}</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ number_format($stats['published']) }}</p>
             </div>
             <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
                 <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,7 +43,7 @@ use Illuminate\Support\Str;
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm font-medium text-gray-600">Total Comments</p>
-                <p class="text-3xl font-bold text-gray-900 mt-2">{{ \App\Models\Comment::count() }}</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ number_format($stats['comments']) }}</p>
             </div>
             <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
                 <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +57,7 @@ use Illuminate\Support\Str;
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm font-medium text-gray-600">Pending Comments</p>
-                <p class="text-3xl font-bold text-gray-900 mt-2">{{ \App\Models\Comment::where('is_approved', false)->count() }}</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ number_format($stats['pending']) }}</p>
             </div>
             <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
                 <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -75,9 +75,6 @@ use Illuminate\Support\Str;
             <h2 class="text-lg font-semibold text-gray-900">Recent Articles</h2>
         </div>
         <div class="p-6">
-            @php
-                $recentArticles = \App\Models\Article::latest()->limit(5)->get();
-            @endphp
             @if($recentArticles->isEmpty())
                 <p class="text-gray-500">No articles yet.</p>
             @else
@@ -113,9 +110,6 @@ use Illuminate\Support\Str;
             @endcan
         </div>
         <div class="p-6">
-            @php
-                $pendingComments = \App\Models\Comment::with('user')->pending()->latest()->limit(5)->get();
-            @endphp
             @if($pendingComments->isEmpty())
                 <p class="text-gray-500">No pending comments.</p>
             @else

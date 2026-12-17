@@ -38,10 +38,6 @@
                         </a>
                         
                         {{-- Categories Dropdown --}}
-                        @inject('categoryService', 'App\Services\CategoryService')
-                        @php
-                            $navCategories = $categoryService->getMainCategories(8);
-                        @endphp
                         <div class="relative group">
                             <button class="px-4 py-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg font-medium transition-colors flex items-center space-x-1">
                                 <span>Categories</span>

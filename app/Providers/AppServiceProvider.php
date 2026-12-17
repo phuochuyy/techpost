@@ -9,10 +9,12 @@ use App\Policies\ArticlePolicy;
 use App\Policies\CategoryPolicy;
 use App\Policies\CommentPolicy;
 use App\Services\ArticleContentRenderer;
+use App\Services\CategoryService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -44,6 +46,17 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
         $this->configureDefaults();
+        $this->shareNavigation();
+    }
+
+    /**
+     * Give the public layout the categories shown in its navigation menu.
+     */
+    protected function shareNavigation(): void
+    {
+        View::composer('layouts.app', function ($view) {
+            $view->with('navCategories', $this->app->make(CategoryService::class)->getMainCategories(8));
+        });
     }
 
     /**
