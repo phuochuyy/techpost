@@ -53,7 +53,8 @@
 
             {{-- Content --}}
             <div class="prose prose-lg max-w-none mb-8">
-                {!! $article->content !!}
+                {{-- content_html is sanitized, see ArticleContentRenderer --}}
+                {!! $article->content_html !!}
             </div>
 
             {{-- Tags --}}
