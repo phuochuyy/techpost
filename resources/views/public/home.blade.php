@@ -123,7 +123,7 @@
                     @forelse($categories as $category)
                     <a href="{{ route('categories.show', $category->slug) }}" class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors">
                         <span class="font-medium text-gray-900">{{ $category->name }}</span>
-                        <span class="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                        <span class="text-sm text-gray-600 bg-gray-100 px-2 py-1 rounded-full">
                             {{ $category->published_articles_count }}
                         </span>
                     </a>

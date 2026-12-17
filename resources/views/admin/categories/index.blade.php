@@ -94,7 +94,7 @@
                                 @if($category->description)
                                 <p class="text-sm text-gray-500 mt-1 line-clamp-1">{{ $category->description }}</p>
                                 @endif
-                                <p class="text-xs text-gray-400 mt-1">{{ $category->slug }}</p>
+                                <p class="text-xs text-gray-500 mt-1">{{ $category->slug }}</p>
                             </div>
                         </div>
                     </td>
@@ -102,7 +102,7 @@
                         @if($category->parent)
                             <span class="text-sm text-gray-900">{{ $category->parent->name }}</span>
                         @else
-                            <span class="text-sm text-gray-400">—</span>
+                            <span class="text-sm text-gray-500">—</span>
                         @endif
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">

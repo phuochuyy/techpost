@@ -168,14 +168,14 @@
                 @if($article->status === 'published')
                 <form action="{{ route('admin.articles.unpublish', $article) }}" method="POST" onsubmit="return confirm('Are you sure you want to unpublish this article?');">
                     @csrf
-                    <button type="submit" class="w-full bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 font-medium">
+                    <button type="submit" class="w-full bg-yellow-700 text-white px-4 py-2 rounded-lg hover:bg-yellow-800 font-medium">
                         Unpublish
                     </button>
                 </form>
                 @else
                 <form action="{{ route('admin.articles.publish', $article) }}" method="POST" onsubmit="return confirm('Are you sure you want to publish this article?');">
                     @csrf
-                    <button type="submit" class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 font-medium">
+                    <button type="submit" class="w-full bg-green-700 text-white px-4 py-2 rounded-lg hover:bg-green-800 font-medium">
                         Publish
                     </button>
                 </form>

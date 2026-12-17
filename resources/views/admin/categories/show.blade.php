@@ -60,7 +60,7 @@
                 <p class="text-lg text-gray-600 mb-4">{{ $category->description }}</p>
                 @endif
                 <div class="flex items-center space-x-4 text-sm text-gray-500">
-                    <span>Slug: <code class="bg-gray-100 px-2 py-1 rounded">{{ $category->slug }}</code></span>
+                    <span>Slug: <code class="bg-gray-100 text-gray-700 px-2 py-1 rounded">{{ $category->slug }}</code></span>
                     <span>Order: {{ $category->order }}</span>
                     <span>Created: {{ $category->created_at->format('M d, Y') }}</span>
                 </div>

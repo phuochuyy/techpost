@@ -36,7 +36,7 @@
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
                 @if(auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && !auth()->user()->hasVerifiedEmail())
-                    <p class="mt-1 text-sm text-yellow-600">Your email address is unverified.</p>
+                    <p class="mt-1 text-sm text-yellow-700">Your email address is unverified.</p>
                 @endif
             </div>
 

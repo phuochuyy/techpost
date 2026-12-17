@@ -131,7 +131,7 @@
                             @if($article->status === 'published')
                             <form action="{{ route('admin.articles.unpublish', $article) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to unpublish this article?');">
                                 @csrf
-                                <button type="submit" class="text-yellow-600 hover:text-yellow-900" title="Unpublish">
+                                <button type="submit" class="text-yellow-700 hover:text-yellow-900" title="Unpublish">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
                                     </svg>
@@ -140,7 +140,7 @@
                             @else
                             <form action="{{ route('admin.articles.publish', $article) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to publish this article?');">
                                 @csrf
-                                <button type="submit" class="text-green-600 hover:text-green-900" title="Publish">
+                                <button type="submit" class="text-green-700 hover:text-green-900" title="Publish">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                     </svg>

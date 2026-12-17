@@ -74,7 +74,7 @@
                             @if($comment->article)
                                 <a href="{{ route('admin.articles.show', $comment->article) }}" class="text-gray-900 hover:text-blue-600">{{ $comment->article->title }}</a>
                             @else
-                                <span class="text-gray-400">Deleted article</span>
+                                <span class="text-gray-500">Deleted article</span>
                             @endif
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">

@@ -16,7 +16,7 @@
         </div>
         <div class="bg-white rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-2">Your Comments</h3>
-            <p class="text-3xl font-bold text-green-600">{{ auth()->user()->comments()->count() }}</p>
+            <p class="text-3xl font-bold text-green-700">{{ auth()->user()->comments()->count() }}</p>
         </div>
         <div class="bg-white rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-2">Settings</h3>
