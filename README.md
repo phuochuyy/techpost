@@ -54,6 +54,12 @@ php artisan migrate
 php artisan db:seed
 ```
 
+Link the public storage folder so that uploaded images are served:
+
+```bash
+php artisan storage:link
+```
+
 ### 6. Build assets
 ```bash
 npm run build
