@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Laravel\Fortify\Features;
+use Laravel\Fortify\TwoFactorAuthenticationProvider;
 
 test('two factor challenge redirects to login when not authenticated', function () {
     if (! Features::canManageTwoFactorAuthentication()) {
@@ -96,7 +97,7 @@ test('two factor challenge fails with invalid code', function () {
     $user = User::factory()->create();
 
     // Generate a valid base32 secret for testing
-    $twoFactorProvider = app(\Laravel\Fortify\TwoFactorAuthenticationProvider::class);
+    $twoFactorProvider = app(TwoFactorAuthenticationProvider::class);
     $secret = $twoFactorProvider->generateSecretKey();
 
     $user->forceFill([
