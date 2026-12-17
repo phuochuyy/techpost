@@ -28,12 +28,12 @@ class CategoryController extends Controller
         $query = Category::with(['parent', 'children'])->withCount(['articles', 'publishedArticles'])->latest();
 
         // Filter by active status
-        if ($request->has('is_active') && $request->is_active !== '') {
+        if ($request->filled('is_active')) {
             $query->where('is_active', $request->is_active === '1');
         }
 
         // Search
-        if ($request->has('search') && $request->search !== '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'ilike', "%{$search}%")

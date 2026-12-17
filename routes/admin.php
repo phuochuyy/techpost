@@ -81,6 +81,6 @@ Route::middleware(['auth', 'verified', 'permission:access admin panel'])->prefix
     });
 
     Route::middleware('permission:delete comments')->group(function () {
-        Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+        Route::delete('/comments/{comment}', [CommentController::class, 'adminDestroy'])->name('comments.destroy');
     });
 });

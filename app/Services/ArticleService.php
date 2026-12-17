@@ -105,6 +105,7 @@ class ArticleService
             })
             ->with(['category', 'author', 'tags'])
             ->orderBy('published_at', 'desc')
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->withQueryString();
     }
 }
