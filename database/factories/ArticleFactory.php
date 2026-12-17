@@ -24,7 +24,7 @@ class ArticleFactory extends Factory
         $excerpt = fake()->optional(0.9)->paragraph(rand(2, 4));
         $content = $this->generateArticleContent();
         $status = fake()->randomElement(['draft', 'published', 'archived']);
-        $publishedAt = $status === 'published' 
+        $publishedAt = $status === 'published'
             ? fake()->dateTimeBetween('-6 months', 'now')
             : null;
 
@@ -54,12 +54,12 @@ class ArticleFactory extends Factory
         $numParagraphs = rand(5, 12);
 
         for ($i = 0; $i < $numParagraphs; $i++) {
-            $paragraphs[] = '<p>' . fake()->paragraph(rand(3, 8)) . '</p>';
+            $paragraphs[] = '<p>'.fake()->paragraph(rand(3, 8)).'</p>';
         }
 
         // Add some headings
         if (rand(0, 1)) {
-            $paragraphs[rand(1, count($paragraphs) - 1)] = '<h2>' . fake()->sentence(rand(3, 6)) . '</h2>';
+            $paragraphs[rand(1, count($paragraphs) - 1)] = '<h2>'.fake()->sentence(rand(3, 6)).'</h2>';
         }
 
         return implode("\n\n", $paragraphs);
@@ -72,7 +72,7 @@ class ArticleFactory extends Factory
     {
         return $this->state(function (array $attributes) {
             $publishedAt = fake()->dateTimeBetween('-6 months', 'now');
-            
+
             return [
                 'status' => 'published',
                 'published_at' => $publishedAt,
@@ -102,7 +102,7 @@ class ArticleFactory extends Factory
     {
         return $this->state(function (array $attributes) {
             $publishedAt = fake()->dateTimeBetween('-12 months', '-3 months');
-            
+
             return [
                 'status' => 'archived',
                 'published_at' => $publishedAt,

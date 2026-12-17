@@ -10,8 +10,7 @@ class SearchController extends Controller
 {
     public function __construct(
         private ArticleService $articleService
-    ) {
-    }
+    ) {}
 
     /**
      * Display search results.

@@ -20,6 +20,7 @@ class CommentSeeder extends Seeder
 
         if ($articles->isEmpty() || $users->isEmpty()) {
             $this->command->warn('Please run ArticleSeeder and create users first!');
+
             return;
         }
 
@@ -52,7 +53,7 @@ class CommentSeeder extends Seeder
         // Create reply comments (30% of total)
         $replyCount = $commentCount - $topLevelCount;
 
-        for ($i = 0; $i < $replyCount && !empty($comments); $i++) {
+        for ($i = 0; $i < $replyCount && ! empty($comments); $i++) {
             $parentComment = $comments[array_rand($comments)];
             $user = $users->random();
 
@@ -70,7 +71,7 @@ class CommentSeeder extends Seeder
         $this->command->info("Created {$commentCount} comments");
         $this->command->info("  - Top-level: {$topLevelComments}");
         $this->command->info("  - Replies: {$replyComments}");
-        $this->command->info("  - Approved: " . Comment::where('is_approved', true)->count());
-        $this->command->info("  - Pending: " . Comment::where('is_approved', false)->count());
+        $this->command->info('  - Approved: '.Comment::where('is_approved', true)->count());
+        $this->command->info('  - Pending: '.Comment::where('is_approved', false)->count());
     }
 }

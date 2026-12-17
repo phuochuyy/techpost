@@ -22,6 +22,7 @@ class ArticleSeeder extends Seeder
 
         if ($categories->isEmpty() || $users->isEmpty()) {
             $this->command->warn('Please run CategorySeeder and create users first!');
+
             return;
         }
 
@@ -31,15 +32,15 @@ class ArticleSeeder extends Seeder
 
         // Create articles with realistic distribution
         $articles = Article::factory($articleCount)->create([
-            'category_id' => fn() => $categories->random(),
-            'author_id' => fn() => $users->random(),
+            'category_id' => fn () => $categories->random(),
+            'author_id' => fn () => $users->random(),
         ]);
 
         // Make 70% of articles published
         $publishedCount = (int) ($articleCount * 0.7);
         $publishedArticles = $articles->random($publishedCount);
         $publishedIds = $publishedArticles->pluck('id')->toArray();
-        
+
         foreach ($publishedArticles as $article) {
             $article->update([
                 'status' => 'published',
@@ -54,7 +55,7 @@ class ArticleSeeder extends Seeder
         $nonPublishedArticles = $articles->whereNotIn('id', $publishedIds);
         $draftArticles = $nonPublishedArticles->random(min($draftCount, $nonPublishedArticles->count()));
         $draftIds = $draftArticles->pluck('id')->toArray();
-        
+
         foreach ($draftArticles as $article) {
             $article->update([
                 'status' => 'draft',
@@ -83,6 +84,6 @@ class ArticleSeeder extends Seeder
         $this->command->info("Created {$articleCount} articles");
         $this->command->info("  - Published: {$publishedCount}");
         $this->command->info("  - Drafts: {$draftCount}");
-        $this->command->info("  - Archived: " . ($articleCount - $publishedCount - $draftCount));
+        $this->command->info('  - Archived: '.($articleCount - $publishedCount - $draftCount));
     }
 }

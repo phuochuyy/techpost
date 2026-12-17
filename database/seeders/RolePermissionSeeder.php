@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RolePermissionSeeder extends Seeder
 {
@@ -25,19 +25,19 @@ class RolePermissionSeeder extends Seeder
             'delete articles',
             'publish articles',
             'unpublish articles',
-            
+
             // Category permissions
             'view categories',
             'create categories',
             'edit categories',
             'delete categories',
-            
+
             // Tag permissions
             'view tags',
             'create tags',
             'edit tags',
             'delete tags',
-            
+
             // Comment permissions
             'view comments',
             'create comments',
@@ -45,14 +45,14 @@ class RolePermissionSeeder extends Seeder
             'delete comments',
             'approve comments',
             'reject comments',
-            
+
             // User management permissions
             'view users',
             'create users',
             'edit users',
             'delete users',
             'assign roles',
-            
+
             // Admin permissions
             'access admin panel',
             'manage settings',
@@ -69,7 +69,7 @@ class RolePermissionSeeder extends Seeder
         $userRole = Role::firstOrCreate(['name' => 'user']);
 
         // Assign permissions to roles
-        
+
         // Admin: All permissions
         $adminRole->givePermissionTo(Permission::all());
 

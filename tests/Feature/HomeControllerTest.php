@@ -84,7 +84,7 @@ test('homepage displays latest articles', function () {
     $response->assertOk();
     $response->assertViewIs('public.home');
     $response->assertViewHas('latestArticles', function ($latestArticles) use ($articles) {
-        return count($latestArticles) === 6 
+        return count($latestArticles) === 6
             && $latestArticles[0]->id === $articles->sortByDesc('published_at')->first()->id;
     });
 });
@@ -118,9 +118,10 @@ test('homepage displays popular articles excluding featured', function () {
     $response->assertViewIs('public.home');
     $response->assertViewHas('popularArticles', function ($popularArticles) use ($popular1, $popular2, $featured) {
         $ids = $popularArticles->pluck('id')->toArray();
-        return $ids[0] === $popular1->id 
+
+        return $ids[0] === $popular1->id
             && $ids[1] === $popular2->id
-            && !in_array($featured->id, $ids);
+            && ! in_array($featured->id, $ids);
     });
 
     // Ensure featured article is not in popular articles

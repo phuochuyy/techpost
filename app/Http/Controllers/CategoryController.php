@@ -16,8 +16,7 @@ class CategoryController extends Controller
     public function __construct(
         private CategoryService $categoryService,
         private ArticleService $articleService
-    ) {
-    }
+    ) {}
 
     /**
      * Display a listing of categories (admin panel).
@@ -86,7 +85,7 @@ class CategoryController extends Controller
             $slug = $baseSlug;
             $counter = 1;
             while (Category::where('slug', $slug)->exists()) {
-                $slug = $baseSlug . '-' . $counter;
+                $slug = $baseSlug.'-'.$counter;
                 $counter++;
             }
             $validated['slug'] = $slug;
@@ -146,7 +145,7 @@ class CategoryController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug,' . $category->id],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug,'.$category->id],
             'description' => ['nullable', 'string'],
             'parent_id' => ['nullable', 'exists:categories,id', function ($attribute, $value, $fail) use ($category) {
                 if ($value == $category->id) {
@@ -163,7 +162,9 @@ class CategoryController extends Controller
                                 break;
                             }
                             $current = Category::find($current->parent_id);
-                            if (!$current) break;
+                            if (! $current) {
+                                break;
+                            }
                         }
                     }
                 }
@@ -179,7 +180,7 @@ class CategoryController extends Controller
             $slug = $baseSlug;
             $counter = 1;
             while (Category::where('slug', $slug)->where('id', '!=', $category->id)->exists()) {
-                $slug = $baseSlug . '-' . $counter;
+                $slug = $baseSlug.'-'.$counter;
                 $counter++;
             }
             $validated['slug'] = $slug;
@@ -243,7 +244,7 @@ class CategoryController extends Controller
     {
         $category = $this->categoryService->getCategoryBySlug($slug);
 
-        if (!$category) {
+        if (! $category) {
             abort(404);
         }
 

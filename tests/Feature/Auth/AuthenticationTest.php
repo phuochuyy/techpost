@@ -114,7 +114,7 @@ test('users can authenticate with remember me', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
-    
+
     // Check that remember token is set
     $this->assertNotNull($user->fresh()->remember_token);
 });

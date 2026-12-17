@@ -11,8 +11,7 @@ class HomeController extends Controller
     public function __construct(
         private ArticleService $articleService,
         private CategoryService $categoryService
-    ) {
-    }
+    ) {}
 
     /**
      * Display the homepage.
