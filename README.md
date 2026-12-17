@@ -84,6 +84,7 @@ Open http://localhost:8000
 - Search functionality
 - User settings (Profile, Password, Appearance, 2FA)
 - Responsive design
+- Light, dark and system themes
 
 ### In Progress
 - Comment system (CRUD)
