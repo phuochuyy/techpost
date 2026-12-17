@@ -9,10 +9,6 @@
  * - Popular articles
  * - Categories display
  * - Data filtering and limits
- *
- * Note: Requires SQLite PDO driver for testing.
- * Install with: sudo apt-get install php-sqlite3 (Ubuntu/Debian)
- * or: sudo yum install php-pdo-sqlite (CentOS/RHEL)
  */
 
 use App\Models\Article;
@@ -24,7 +20,7 @@ test('homepage can be rendered', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
 });
 
 test('homepage displays featured article when available', function () {
@@ -48,7 +44,7 @@ test('homepage displays featured article when available', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('featuredArticle', function ($article) use ($featuredArticle) {
         return $article && $article->id === $featuredArticle->id;
     });
@@ -68,7 +64,7 @@ test('homepage displays most viewed article as featured when no recent articles'
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('featuredArticle', function ($article) use ($oldArticle) {
         return $article && $article->id === $oldArticle->id;
     });
@@ -86,7 +82,7 @@ test('homepage displays latest articles', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('latestArticles', function ($latestArticles) use ($articles) {
         return count($latestArticles) === 6 
             && $latestArticles[0]->id === $articles->sortByDesc('published_at')->first()->id;
@@ -119,7 +115,7 @@ test('homepage displays popular articles excluding featured', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('popularArticles', function ($popularArticles) use ($popular1, $popular2, $featured) {
         $ids = $popularArticles->pluck('id')->toArray();
         return $ids[0] === $popular1->id 
@@ -148,7 +144,7 @@ test('homepage displays categories', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('categories', function ($categories) {
         return count($categories) === 8 && $categories[0]->is_active === true;
     });
@@ -181,7 +177,7 @@ test('homepage displays popular categories with articles', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('popularCategories');
 
     $popularCategories = $response->viewData('popularCategories');
@@ -195,7 +191,7 @@ test('homepage handles empty data gracefully', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas(['featuredArticle', 'latestArticles', 'popularArticles', 'categories', 'popularCategories']);
 });
 
@@ -246,7 +242,7 @@ test('homepage loads article relationships correctly', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $latestArticles = $response->viewData('latestArticles');
     expect($latestArticles->first()->category)->not->toBeNull();
     expect($latestArticles->first()->author)->not->toBeNull();
@@ -265,7 +261,7 @@ test('homepage limits latest articles to 6', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('latestArticles', function ($articles) {
         return count($articles) === 6;
     });
@@ -284,7 +280,7 @@ test('homepage limits popular articles to 5', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('popularArticles', function ($articles) {
         return count($articles) === 5;
     });
@@ -299,7 +295,7 @@ test('homepage limits categories to 8', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('categories', function ($categories) {
         return count($categories) === 8;
     });
@@ -323,7 +319,7 @@ test('homepage limits popular categories to 6', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertViewIs('home');
+    $response->assertViewIs('public.home');
     $response->assertViewHas('popularCategories', function ($categories) {
         return count($categories) === 6;
     });

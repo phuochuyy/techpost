@@ -21,14 +21,15 @@ Route::middleware(['auth', 'verified', 'permission:access admin panel'])->prefix
     })->name('dashboard');
 
     // Article Management
-    Route::middleware('permission:view articles')->group(function () {
-        Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
-        Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
-    });
-
+    // Registered before the show route so that "create" is not matched as a parameter.
     Route::middleware('permission:create articles')->group(function () {
         Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create');
         Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store');
+    });
+
+    Route::middleware('permission:view articles')->group(function () {
+        Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
+        Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
     });
 
     Route::middleware('permission:edit articles')->group(function () {
@@ -46,14 +47,15 @@ Route::middleware(['auth', 'verified', 'permission:access admin panel'])->prefix
     });
 
     // Category Management
-    Route::middleware('permission:view categories')->group(function () {
-        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-        Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
-    });
-
+    // Registered before the show route so that "create" is not matched as a parameter.
     Route::middleware('permission:create categories')->group(function () {
         Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
         Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+    });
+
+    Route::middleware('permission:view categories')->group(function () {
+        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+        Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
     });
 
     Route::middleware('permission:edit categories')->group(function () {
