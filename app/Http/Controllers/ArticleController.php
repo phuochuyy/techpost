@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ArticleRequest;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Tag;
@@ -10,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
@@ -70,35 +70,12 @@ class ArticleController extends Controller
     /**
      * Store a newly created article.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(ArticleRequest $request): RedirectResponse
     {
-        $this->authorize('create', Article::class);
+        $validated = $request->validated();
 
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:articles,slug'],
-            'excerpt' => ['nullable', 'string', 'max:500'],
-            'content' => ['required', 'string'],
-            'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'status' => ['required', 'in:draft,published,archived'],
-            'published_at' => ['nullable', 'date'],
-            'meta_title' => ['nullable', 'string', 'max:255'],
-            'meta_description' => ['nullable', 'string', 'max:500'],
-            'tags' => ['nullable', 'array'],
-            'tags.*' => ['exists:tags,id'],
-        ]);
-
-        // Generate slug if not provided
         if (empty($validated['slug'])) {
-            $baseSlug = Str::slug($validated['title']);
-            $slug = $baseSlug;
-            $counter = 1;
-            while (Article::where('slug', $slug)->exists()) {
-                $slug = $baseSlug.'-'.$counter;
-                $counter++;
-            }
-            $validated['slug'] = $slug;
+            $validated['slug'] = Article::uniqueSlug($validated['title']);
         }
 
         // Handle featured image upload
@@ -161,35 +138,12 @@ class ArticleController extends Controller
     /**
      * Update the specified article.
      */
-    public function update(Request $request, Article $article): RedirectResponse
+    public function update(ArticleRequest $request, Article $article): RedirectResponse
     {
-        $this->authorize('update', $article);
+        $validated = $request->validated();
 
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:articles,slug,'.$article->id],
-            'excerpt' => ['nullable', 'string', 'max:500'],
-            'content' => ['required', 'string'],
-            'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'status' => ['required', 'in:draft,published,archived'],
-            'published_at' => ['nullable', 'date'],
-            'meta_title' => ['nullable', 'string', 'max:255'],
-            'meta_description' => ['nullable', 'string', 'max:500'],
-            'tags' => ['nullable', 'array'],
-            'tags.*' => ['exists:tags,id'],
-        ]);
-
-        // Generate slug if not provided
         if (empty($validated['slug'])) {
-            $baseSlug = Str::slug($validated['title']);
-            $slug = $baseSlug;
-            $counter = 1;
-            while (Article::where('slug', $slug)->where('id', '!=', $article->id)->exists()) {
-                $slug = $baseSlug.'-'.$counter;
-                $counter++;
-            }
-            $validated['slug'] = $slug;
+            $validated['slug'] = Article::uniqueSlug($validated['title'], $article->id);
         }
 
         // Handle featured image upload
