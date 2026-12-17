@@ -74,6 +74,10 @@ php artisan serve
 
 Open http://localhost:8000
 
+New accounts must verify their email address. In development, mail is written
+to `storage/logs/laravel.log` (`MAIL_MAILER=log`), so the verification link can
+be copied from there. Seeded accounts are already verified.
+
 ## Features
 
 ### Completed
