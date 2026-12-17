@@ -31,7 +31,7 @@ class CommentPolicy
         // Unapproved comments can only be viewed by:
         // - The comment owner
         // - Admin/Editor with view comments permission
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 

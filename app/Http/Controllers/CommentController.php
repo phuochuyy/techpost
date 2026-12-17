@@ -40,6 +40,7 @@ class CommentController extends Controller
 
         return view('admin.comments.index', compact('comments'));
     }
+
     /**
      * Store a newly created comment.
      */
@@ -76,7 +77,7 @@ class CommentController extends Controller
         return redirect()
             ->route('articles.show', $article->slug)
             ->with('success', $isApproved ? 'Comment added successfully.' : 'Comment submitted and is pending approval.')
-            ->withFragment('comment-' . $comment->id);
+            ->withFragment('comment-'.$comment->id);
     }
 
     /**
@@ -102,7 +103,7 @@ class CommentController extends Controller
         return redirect()
             ->route('articles.show', $article->slug)
             ->with('success', 'Comment updated successfully.')
-            ->withFragment('comment-' . $comment->id);
+            ->withFragment('comment-'.$comment->id);
     }
 
     /**

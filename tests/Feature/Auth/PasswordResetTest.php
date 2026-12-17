@@ -114,6 +114,7 @@ test('password reset requires password field', function () {
         ]);
 
         $response->assertSessionHasErrors('password');
+
         return true;
     });
 });
@@ -133,6 +134,7 @@ test('password reset requires password confirmation', function () {
         ]);
 
         $response->assertSessionHasErrors('password');
+
         return true;
     });
 });
@@ -152,6 +154,7 @@ test('password reset requires minimum password length', function () {
         ]);
 
         $response->assertSessionHasErrors('password');
+
         return true;
     });
 });
@@ -173,11 +176,11 @@ test('password reset updates user password correctly', function () {
         ]);
 
         $response->assertSessionHasNoErrors();
-        
+
         // Verify password was changed
         $user->refresh();
         expect($user->password)->not->toBe($oldPassword);
-        
+
         return true;
     });
 });

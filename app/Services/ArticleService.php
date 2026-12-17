@@ -21,7 +21,7 @@ class ArticleService
             ->first();
 
         // If no featured article in last 30 days, get most viewed overall
-        if (!$featuredArticle) {
+        if (! $featuredArticle) {
             $featuredArticle = Article::published()
                 ->orderBy('views_count', 'desc')
                 ->with(['category', 'author', 'tags'])
@@ -49,7 +49,7 @@ class ArticleService
     public function getPopularArticles(?Article $excludeArticle = null, int $limit = 5): Collection
     {
         return Article::published()
-            ->when($excludeArticle, fn($query) => $query->where('id', '!=', $excludeArticle->id))
+            ->when($excludeArticle, fn ($query) => $query->where('id', '!=', $excludeArticle->id))
             ->orderBy('views_count', 'desc')
             ->with(['category', 'author'])
             ->limit($limit)

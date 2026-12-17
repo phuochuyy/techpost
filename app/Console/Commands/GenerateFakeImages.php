@@ -6,7 +6,6 @@ use App\Models\Article;
 use App\Models\Category;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class GenerateFakeImages extends Command
 {
@@ -35,8 +34,9 @@ class GenerateFakeImages extends Command
         $generateArticles = $this->option('articles') || $this->option('all');
         $generateCategories = $this->option('categories') || $this->option('all');
 
-        if (!$generateArticles && !$generateCategories) {
+        if (! $generateArticles && ! $generateCategories) {
             $this->error('Please specify --articles, --categories, or --all');
+
             return Command::FAILURE;
         }
 
@@ -52,6 +52,7 @@ class GenerateFakeImages extends Command
         }
 
         $this->info('Fake images generated successfully!');
+
         return Command::SUCCESS;
     }
 
@@ -64,7 +65,7 @@ class GenerateFakeImages extends Command
 
         foreach ($directories as $directory) {
             $path = storage_path("app/public/{$directory}");
-            if (!is_dir($path)) {
+            if (! is_dir($path)) {
                 mkdir($path, 0755, true);
                 $this->info("Created directory: {$directory}");
             }
@@ -88,6 +89,7 @@ class GenerateFakeImages extends Command
 
         if ($articles->isEmpty()) {
             $this->warn('No articles without images found.');
+
             return;
         }
 
@@ -133,6 +135,7 @@ class GenerateFakeImages extends Command
 
         if ($categories->isEmpty()) {
             $this->warn('No categories without images found.');
+
             return;
         }
 
@@ -163,12 +166,6 @@ class GenerateFakeImages extends Command
 
     /**
      * Download image from Picsum Photos.
-     *
-     * @param int $width
-     * @param int $height
-     * @param string $directory
-     * @param string $filename
-     * @return string|null
      */
     protected function downloadImage(int $width, int $height, string $directory, string $filename): ?string
     {
@@ -197,9 +194,11 @@ class GenerateFakeImages extends Command
                     $retry++;
                     if ($retry < $maxRetries) {
                         usleep(500000); // Wait 0.5 seconds before retry
+
                         continue;
                     }
                     $this->warn("Failed to download image after {$maxRetries} attempts: {$filename}");
+
                     return null;
                 }
 
@@ -213,6 +212,7 @@ class GenerateFakeImages extends Command
                 $retry++;
                 if ($retry >= $maxRetries) {
                     $this->warn("Error downloading image {$filename}: {$e->getMessage()}");
+
                     return null;
                 }
                 usleep(500000); // Wait 0.5 seconds before retry

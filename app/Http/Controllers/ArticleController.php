@@ -17,8 +17,7 @@ class ArticleController extends Controller
 {
     public function __construct(
         private ArticleService $articleService
-    ) {
-    }
+    ) {}
 
     /**
      * Display a listing of articles (admin panel).
@@ -96,7 +95,7 @@ class ArticleController extends Controller
             $slug = $baseSlug;
             $counter = 1;
             while (Article::where('slug', $slug)->exists()) {
-                $slug = $baseSlug . '-' . $counter;
+                $slug = $baseSlug.'-'.$counter;
                 $counter++;
             }
             $validated['slug'] = $slug;
@@ -124,7 +123,7 @@ class ArticleController extends Controller
         $article = Article::create($validated);
 
         // Attach tags
-        if (!empty($tags)) {
+        if (! empty($tags)) {
             $article->tags()->sync($tags);
         }
 
@@ -168,7 +167,7 @@ class ArticleController extends Controller
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:articles,slug,' . $article->id],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:articles,slug,'.$article->id],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'content' => ['required', 'string'],
             'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
@@ -187,7 +186,7 @@ class ArticleController extends Controller
             $slug = $baseSlug;
             $counter = 1;
             while (Article::where('slug', $slug)->where('id', '!=', $article->id)->exists()) {
-                $slug = $baseSlug . '-' . $counter;
+                $slug = $baseSlug.'-'.$counter;
                 $counter++;
             }
             $validated['slug'] = $slug;
@@ -283,7 +282,7 @@ class ArticleController extends Controller
     {
         $article = $this->articleService->getArticleBySlug($slug);
 
-        if (!$article) {
+        if (! $article) {
             abort(404);
         }
 

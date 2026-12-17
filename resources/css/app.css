@@ -172,8 +172,8 @@ select:focus {
 }
 
 /* Specific fix for search inputs */
-input[type="text"]:focus,
-input[type="search"]:focus {
+input[type='text']:focus,
+input[type='search']:focus {
     outline: none !important;
     border-color: rgb(59 130 246) !important;
     box-shadow: 0 0 0 2px rgb(59 130 246 / 0.5) !important;

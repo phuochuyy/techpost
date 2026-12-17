@@ -27,7 +27,7 @@ class ArticlePolicy
         }
 
         // For draft/archived articles, require authentication
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
@@ -73,8 +73,8 @@ class ArticlePolicy
         }
 
         // Author can only delete their own draft articles
-        return $article->author_id === $user->id 
-            && $article->status === 'draft' 
+        return $article->author_id === $user->id
+            && $article->status === 'draft'
             && $user->can('create articles');
     }
 

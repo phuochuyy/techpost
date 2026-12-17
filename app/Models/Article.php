@@ -146,7 +146,7 @@ class Article extends Model
      */
     public function getFeaturedImageUrlAttribute(): ?string
     {
-        if (!$this->featured_image) {
+        if (! $this->featured_image) {
             return null;
         }
 
@@ -161,6 +161,6 @@ class Article extends Model
         }
 
         // Otherwise, assume it's a relative path
-        return asset('storage/' . $this->featured_image);
+        return asset('storage/'.$this->featured_image);
     }
 }

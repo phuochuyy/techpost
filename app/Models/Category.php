@@ -85,7 +85,7 @@ class Category extends Model
      */
     public function getImageUrlAttribute(): ?string
     {
-        if (!$this->image) {
+        if (! $this->image) {
             return null;
         }
 
@@ -100,6 +100,6 @@ class Category extends Model
         }
 
         // Otherwise, assume it's a relative path
-        return asset('storage/' . $this->image);
+        return asset('storage/'.$this->image);
     }
 }

@@ -1,83 +1,100 @@
-## Công Nghệ
+# TechPost
 
-- **Backend**: Laravel 12, PHP 8.2+
-- **Frontend**: Blade Templates, Tailwind CSS 4, JavaScript
+## Tech Stack
+
+- **Backend**: Laravel 13, PHP 8.4+
+- **Frontend**: Blade Templates, Tailwind CSS 4, JavaScript, Vite 8
 - **Database**: PostgreSQL 16
-- **Cache**: Redis 7
 - **Authentication**: Laravel Fortify (2FA, Email Verification)
+- **Authorization**: Spatie Laravel Permission
 
-## Yêu Cầu
+## Requirements
 
-- PHP 8.2+
+- PHP 8.4+ with the `pdo_pgsql`, `mbstring`, `xml`, `curl`, `zip`, `intl`, `bcmath` and `gd` extensions
 - Composer
-- Node.js 22+
-- PostgreSQL 16
-- Redis 7
-- Docker & Docker Compose
+- Node.js 22.13+ (24 recommended)
+- Docker & Docker Compose (runs PostgreSQL 16 and Redis 7)
 
-## Cài Đặt
+## Installation
 
-### 1. Clone repository
+### 1. Clone the repository
 ```bash
 git clone <repository-url>
 cd techpost
 ```
 
-### 2. Cài đặt dependencies
+### 2. Install dependencies
 ```bash
 composer install
 npm install
 ```
 
-### 3. Cấu hình môi trường
+### 3. Configure the environment
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-### 4. Khởi động services (Docker)
+### 4. Start the services (Docker)
 ```bash
 docker compose up -d
 ```
 
-### 5. Chạy migrations và seeders
+The `techpost_test` database used by the test suite is created when the
+PostgreSQL volume is first initialised. If you already have an older volume,
+create it once:
+
+```bash
+docker compose exec postgres createdb -U techpost techpost_test
+```
+
+### 5. Run migrations and seeders
 ```bash
 php artisan migrate
 php artisan db:seed
 ```
 
+Link the public storage folder so that uploaded images are served:
+
+```bash
+php artisan storage:link
+```
+
 ### 6. Build assets
 ```bash
 npm run build
-# hoặc cho development
+# or, for development
 npm run dev
 ```
 
-### 7. Khởi động server
+### 7. Start the server
 ```bash
 php artisan serve
 ```
 
-Truy cập: http://localhost:8000
+Open http://localhost:8000
 
-## Tính Năng
+## Features
 
-### Đã Hoàn Thành
+### Completed
 - Authentication (Login, Register, 2FA, Email Verification)
-- Homepage với featured articles, latest articles, popular articles
-- Categories với nested structure
-- Articles với tags, comments
+- Homepage with featured, latest and popular articles
+- Nested categories
+- Articles with tags and comments
 - Search functionality
 - User settings (Profile, Password, Appearance, 2FA)
 - Responsive design
 
-### Đang Phát Triển
+### In Progress
 - Comment system (CRUD)
 - Like/Bookmark functionality
 - Admin panel
-- Article CRUD cho authors
+- Article CRUD for authors
 
 ## Testing
+
+Tests run against the `techpost_test` PostgreSQL database, so the Docker
+services must be running.
 
 ```bash
 composer test
@@ -87,18 +104,18 @@ composer test
 
 ```bash
 # Development
-composer dev          # Start dev server với queue, logs, vite
-npm run dev          # Vite dev server
-npm run build        # Build production assets
+composer dev          # Start the dev server with queue, logs and Vite
+npm run dev           # Vite dev server
+npm run build         # Build production assets
 
-# Code Quality
-composer lint        # Laravel Pint
-npm run lint         # ESLint
-npm run format       # Prettier
+# Code quality
+composer lint         # Laravel Pint
+npm run lint          # ESLint
+npm run format        # Prettier
 ```
 
-## Cấu Hình
+## Configuration
 
-- Database: PostgreSQL (port 5432)
-- Redis: Port 6379
-- Cache: Redis (cấu hình trong `.env`)
+- PostgreSQL: port 5434
+- Redis: port 6380 (optional, not used by default)
+- Cache, sessions and queue: database (set in `.env`)

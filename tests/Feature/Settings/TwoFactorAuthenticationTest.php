@@ -18,7 +18,7 @@ test('two factor settings page can be rendered', function () {
     $response = $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
         ->get(route('two-factor.show'));
-    
+
     $response->assertOk();
     $response->assertViewIs('settings.two-factor');
     $response->assertViewHas('twoFactorEnabled', false);
