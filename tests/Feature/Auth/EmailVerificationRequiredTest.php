@@ -2,10 +2,12 @@
 
 use App\Models\Article;
 use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 
 test('registering sends a verification email', function () {
+    $this->seed(RolePermissionSeeder::class);
     Notification::fake();
 
     $this->post(route('register.store'), [

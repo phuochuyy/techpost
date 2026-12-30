@@ -1,6 +1,12 @@
 <?php
 
+use App\Models\Article;
 use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
+
+beforeEach(function () {
+    $this->seed(RolePermissionSeeder::class);
+});
 
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
@@ -23,6 +29,35 @@ test('new users can register', function () {
     $this->assertDatabaseHas('users', [
         'email' => 'test@example.com',
         'name' => 'Test User',
+    ]);
+});
+
+test('new users get the user role and can comment once verified', function () {
+    $article = Article::factory()->published()->create();
+
+    $this->post(route('register.store'), [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $user = User::where('email', 'test@example.com')->sole();
+
+    expect($user->getRoleNames()->all())->toBe(['user']);
+
+    $user->markEmailAsVerified();
+
+    $this->actingAs($user)
+        ->post(route('comments.store', $article), ['content' => 'My first comment'])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('comments', [
+        'article_id' => $article->id,
+        'user_id' => $user->id,
+        'content' => 'My first comment',
+        'is_approved' => false,
     ]);
 });
 
